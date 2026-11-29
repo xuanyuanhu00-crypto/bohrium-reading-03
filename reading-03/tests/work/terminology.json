@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "target_lang": "zh",
+    "style": "materials-science",
+    "version": "1.0.0"
+  },
+  "terms": [
+    {
+      "source": "solid electrolyte interphase",
+      "target": "固态电解质界面膜",
+      "locked": true,
+      "pos": "noun",
+      "note": "SEI",
+      "variants": [
+        "SEI"
+      ]
+    },
+    {
+      "source": "graphite anode",
+      "target": "石墨负极",
+      "locked": true,
+      "pos": "noun",
+      "note": "",
+      "variants": []
+    },
+    {
+      "source": "capacity retention",
+      "target": "容量保持率",
+      "locked": true,
+      "pos": "noun",
+      "note": "",
+      "variants": []
+    },
+    {
+      "source": "lithium plating",
+      "target": "析锂",
+      "locked": true,
+      "pos": "noun",
+      "note": "",
+      "variants": []
+    },
+    {
+      "source": "energy density",
+      "target": "能量密度",
+      "locked": true,
+      "pos": "noun",
+      "note": "",
+      "variants": []
+    }
+  ]
+}

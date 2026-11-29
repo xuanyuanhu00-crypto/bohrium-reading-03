@@ -1,0 +1,9 @@
+Lithium-Ion Battery Degradation
+
+Lithium-ion batteries (LIBs) are widely used in electric vehicles. The capacity fade is mainly caused by the growth of the solid electrolyte interphase (SEI) on the graphite anode.
+
+The cell was cycled at 3.7 V and 25 °C for 500 cycles. The capacity retention was 80.5% after 500 cycles, which is 2-fold higher than the baseline [3].
+
+However, the degradation is not only caused by SEI growth but also by lithium plating. Unless the temperature is controlled, lithium plating cannot be avoided [4-6].
+
+In conclusion, the SEI growth dominates below 45 °C, whereas lithium plating dominates above 45 °C. The energy density reached 250 Wh/kg.

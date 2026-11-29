@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "terminology.schema.json",
+  "title": "Locked terminology table",
+  "type": "object",
+  "required": ["meta", "terms"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "target_lang": {"type": "string", "description": "目标语言标签，如 zh"},
+        "style": {"type": "string", "description": "领域风格，如 materials-science"},
+        "version": {"type": "string"}
+      }
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "target", "locked"],
+        "properties": {
+          "source": {"type": "string", "description": "原文术语（锁定源）"},
+          "target": {"type": "string", "description": "锁定译名，全篇唯一"},
+          "locked": {"type": "boolean", "description": "true 表示强制约束"},
+          "pos": {"type": "string", "description": "词性，如 noun / verb / adj"},
+          "note": {"type": "string", "description": "译法依据或注意点"},
+          "variants": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "同一概念的其它写法（全称/缩写/同义词），归并到同一条目"
+          }
+        }
+      }
+    }
+  }
+}

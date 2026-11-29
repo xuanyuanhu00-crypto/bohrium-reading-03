@@ -1,0 +1,328 @@
+{
+  "meta": {
+    "verifier": "translation-verifier",
+    "version": "1.0.0",
+    "generated_at": "2026-11-29T07:39:50.576159+00:00"
+  },
+  "summary": {
+    "segments_total": 5,
+    "segments_translated": 5,
+    "segments_missing": 0,
+    "completeness": 1.0,
+    "terminology_consistent": 5,
+    "terminology_inconsistent": 1,
+    "numbers_preserved": 10,
+    "numbers_missing": 1,
+    "units_preserved": 5,
+    "units_missing": 2,
+    "citations_preserved": 2,
+    "citations_missing": 0,
+    "formula_markers_preserved": 0,
+    "formula_markers_missing": 0,
+    "negation_preserved": 2,
+    "negation_missing": 0,
+    "failed_checks_total": 4
+  },
+  "completeness": {
+    "segments_total": 5,
+    "segments_translated": 5,
+    "segments_missing": [],
+    "segments_orphan": [],
+    "segments_duplicate": [],
+    "completeness": 1.0
+  },
+  "terminology": {
+    "consistent": 5,
+    "inconsistent": 1,
+    "checks": [
+      {
+        "type": "terminology",
+        "term": "solid electrolyte interphase",
+        "expected": "固态电解质界面膜",
+        "found": [
+          "固态电解质界面膜"
+        ],
+        "segments": [
+          "txt-2"
+        ],
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "terminology",
+        "term": "graphite anode",
+        "expected": "石墨负极",
+        "found": [
+          "石墨负极"
+        ],
+        "segments": [
+          "txt-2"
+        ],
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "terminology",
+        "term": "capacity retention",
+        "expected": "容量保持率",
+        "found": [
+          "容量保持率"
+        ],
+        "segments": [
+          "txt-3"
+        ],
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "terminology",
+        "term": "lithium plating",
+        "expected": "析锂",
+        "found": [
+          "析锂"
+        ],
+        "segments": [
+          "txt-4"
+        ],
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "terminology",
+        "term": "lithium plating",
+        "expected": "析锂",
+        "found": [
+          "析锂"
+        ],
+        "segments": [
+          "txt-5"
+        ],
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "terminology",
+        "term": "energy density",
+        "expected": "能量密度",
+        "found": [],
+        "segments": [
+          "txt-5"
+        ],
+        "pass": false,
+        "note": "术语未按锁定译名「能量密度」出现"
+      }
+    ]
+  },
+  "numbers": {
+    "preserved": 10,
+    "missing": 1,
+    "checks": [
+      {
+        "type": "number",
+        "token": "3.7",
+        "segment_id": "txt-3",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "number",
+        "token": "25",
+        "segment_id": "txt-3",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "number",
+        "token": "500",
+        "segment_id": "txt-3",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "number",
+        "token": "80.5",
+        "segment_id": "txt-3",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "number",
+        "token": "500",
+        "segment_id": "txt-3",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "number",
+        "token": "2",
+        "segment_id": "txt-3",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "number",
+        "token": "3",
+        "segment_id": "txt-3",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "number",
+        "token": "4-6",
+        "segment_id": "txt-4",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "number",
+        "token": "45",
+        "segment_id": "txt-5",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "number",
+        "token": "45",
+        "segment_id": "txt-5",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "number",
+        "token": "250",
+        "segment_id": "txt-5",
+        "pass": false,
+        "note": "number 未在译文中保留"
+      }
+    ]
+  },
+  "units": {
+    "preserved": 5,
+    "missing": 2,
+    "checks": [
+      {
+        "type": "unit",
+        "token": " V",
+        "segment_id": "txt-3",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "unit",
+        "token": "°C",
+        "segment_id": "txt-3",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "unit",
+        "token": "%",
+        "segment_id": "txt-3",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "unit",
+        "token": "°C",
+        "segment_id": "txt-5",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "unit",
+        "token": "°C",
+        "segment_id": "txt-5",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "unit",
+        "token": "Wh",
+        "segment_id": "txt-5",
+        "pass": false,
+        "note": "unit 未在译文中保留"
+      },
+      {
+        "type": "unit",
+        "token": "kg",
+        "segment_id": "txt-5",
+        "pass": false,
+        "note": "unit 未在译文中保留"
+      }
+    ]
+  },
+  "citations": {
+    "preserved": 2,
+    "missing": 0,
+    "checks": [
+      {
+        "type": "citation",
+        "token": "[3]",
+        "segment_id": "txt-3",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "citation",
+        "token": "[4-6]",
+        "segment_id": "txt-4",
+        "pass": true,
+        "note": ""
+      }
+    ]
+  },
+  "formulas": {
+    "preserved": 0,
+    "missing": 0,
+    "checks": []
+  },
+  "negation": {
+    "negation_preserved": 2,
+    "negation_missing": 0,
+    "source_markers_total": 6,
+    "target_markers_total": 7,
+    "checks": [
+      {
+        "type": "negation",
+        "segment_id": "txt-4",
+        "source_markers": 5,
+        "target_markers": 6,
+        "pass": true,
+        "note": ""
+      },
+      {
+        "type": "negation",
+        "segment_id": "txt-5",
+        "source_markers": 1,
+        "target_markers": 1,
+        "pass": true,
+        "note": ""
+      }
+    ],
+    "note": "否定/限定为启发式计数，语义范围与指代需人工复核"
+  },
+  "human_review": [
+    {
+      "type": "terminology",
+      "term": "energy density",
+      "expected": "能量密度",
+      "found": [],
+      "segments": [
+        "txt-5"
+      ],
+      "pass": false,
+      "note": "术语未按锁定译名「能量密度」出现"
+    },
+    {
+      "type": "semantic_review",
+      "note": "指代对象、否定语义范围、因果与让步关系、术语漏检项需人工复核"
+    }
+  ],
+  "not_auto_checkable": [
+    "referent resolution",
+    "semantic negation scope",
+    "causality/concession fidelity",
+    "translation fluency",
+    "terminology false negatives"
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "case_id": "demo-001",
+  "status": "success",
+  "status_reason": "全部段落已翻译，确定性校验无未通过项",
+  "meta": {
+    "assembler": "translation-assembler",
+    "version": "1.0.0",
+    "target_language": "zh",
+    "generated_at": "2026-11-29T07:39:50.578160+00:00"
+  },
+  "document": {
+    "title": null,
+    "authors": null,
+    "doi": null,
+    "abstract": null,
+    "page_count": 0
+  },
+  "terminology": [
+    {
+      "source": "solid electrolyte interphase",
+      "target": "固态电解质界面膜",
+      "locked": true,
+      "pos": "noun",
+      "note": "SEI",
+      "variants": [
+        "SEI"
+      ]
+    },
+    {
+      "source": "graphite anode",
+      "target": "石墨负极",
+      "locked": true,
+      "pos": "noun",
+      "note": "",
+      "variants": []
+    },
+    {
+      "source": "capacity retention",
+      "target": "容量保持率",
+      "locked": true,
+      "pos": "noun",
+      "note": "",
+      "variants": []
+    },
+    {
+      "source": "lithium plating",
+      "target": "析锂",
+      "locked": true,
+      "pos": "noun",
+      "note": "",
+      "variants": []
+    },
+    {
+      "source": "energy density",
+      "target": "能量密度",
+      "locked": true,
+      "pos": "noun",
+      "note": "",
+      "variants": []
+    }
+  ],
+  "segments": [
+    {
+      "id": "txt-1",
+      "page": null,
+      "bbox": null,
+      "section_id": null,
+      "kind": "body",
+      "source_text": "Lithium-Ion Battery Degradation",
+      "target_text": "锂离子电池退化",
+      "terms_used": [],
+      "translation_basis": "直译；术语表锁定",
+      "status": "translated",
+      "note": ""
+    },
+    {
+      "id": "txt-2",
+      "page": null,
+      "bbox": null,
+      "section_id": null,
+      "kind": "body",
+      "source_text": "Lithium-ion batteries (LIBs) are widely used in electric vehicles. The capacity fade is mainly caused by the growth of the solid electrolyte interphase (SEI) on the graphite anode.",
+      "target_text": "锂离子电池（LIBs）广泛应用于电动汽车。容量衰减主要由石墨负极上固态电解质界面膜（SEI）的生长引起。",
+      "terms_used": [
+        "固态电解质界面膜",
+        "石墨负极"
+      ],
+      "translation_basis": "直译；术语表锁定",
+      "status": "translated",
+      "note": ""
+    },
+    {
+      "id": "txt-3",
+      "page": null,
+      "bbox": null,
+      "section_id": null,
+      "kind": "body",
+      "source_text": "The cell was cycled at 3.7 V and 25 °C for 500 cycles. The capacity retention was 80.5% after 500 cycles, which is 2-fold higher than the baseline [3].",
+      "target_text": "电池在 3.7 V、25 °C 下循环 500 次。500 次循环后容量保持率为 80.5%，是基线的 2 倍 [3]。",
+      "terms_used": [
+        "容量保持率"
+      ],
+      "translation_basis": "直译；术语表锁定",
+      "status": "translated",
+      "note": ""
+    },
+    {
+      "id": "txt-4",
+      "page": null,
+      "bbox": null,
+      "section_id": null,
+      "kind": "body",
+      "source_text": "However, the degradation is not only caused by SEI growth but also by lithium plating. Unless the temperature is controlled, lithium plating cannot be avoided [4-6].",
+      "target_text": "然而，退化不仅由 SEI 生长引起，也由析锂引起。除非控制温度，否则无法避免析锂 [4-6]。",
+      "terms_used": [
+        "析锂"
+      ],
+      "translation_basis": "直译；术语表锁定",
+      "status": "translated",
+      "note": ""
+    },
+    {
+      "id": "txt-5",
+      "page": null,
+      "bbox": null,
+      "section_id": null,
+      "kind": "body",
+      "source_text": "In conclusion, the SEI growth dominates below 45 °C, whereas lithium plating dominates above 45 °C. The energy density reached 250 Wh/kg.",
+      "target_text": "总之，SEI 生长在 45 °C 以下占主导，而析锂在 45 °C 以上占主导。能量密度达到 250 Wh/kg。",
+      "terms_used": [
+        "析锂",
+        "能量密度"
+      ],
+      "translation_basis": "直译；术语表锁定",
+      "status": "translated",
+      "note": ""
+    }
+  ],
+  "verification": {
+    "segments_total": 5,
+    "segments_translated": 5,
+    "segments_missing": 0,
+    "completeness": 1.0,
+    "terminology_consistent": 6,
+    "terminology_inconsistent": 0,
+    "numbers_preserved": 11,
+    "numbers_missing": 0,
+    "units_preserved": 7,
+    "units_missing": 0,
+    "citations_preserved": 2,
+    "citations_missing": 0,
+    "formula_markers_preserved": 0,
+    "formula_markers_missing": 0,
+    "negation_preserved": 2,
+    "negation_missing": 0,
+    "failed_checks_total": 0
+  },
+  "sources": [
+    {
+      "field": "segments",
+      "segment_id": "txt-1",
+      "page": null,
+      "bbox": null,
+      "paragraph": "txt-1",
+      "quote": "Lithium-Ion Battery Degradation"
+    },
+    {
+      "field": "segments",
+      "segment_id": "txt-2",
+      "page": null,
+      "bbox": null,
+      "paragraph": "txt-2",
+      "quote": "Lithium-ion batteries (LIBs) are widely used in electric vehicles. The capacity fade is mainly caused by the growth of the solid electrolyte interphase (SEI) on the graphite anode."
+    },
+    {
+      "field": "segments",
+      "segment_id": "txt-3",
+      "page": null,
+      "bbox": null,
+      "paragraph": "txt-3",
+      "quote": "The cell was cycled at 3.7 V and 25 °C for 500 cycles. The capacity retention was 80.5% after 500 cycles, which is 2-fold higher than the baseline [3]."
+    },
+    {
+      "field": "segments",
+      "segment_id": "txt-4",
+      "page": null,
+      "bbox": null,
+      "paragraph": "txt-4",
+      "quote": "However, the degradation is not only caused by SEI growth but also by lithium plating. Unless the temperature is controlled, lithium plating cannot be avoided [4-6]."
+    },
+    {
+      "field": "segments",
+      "segment_id": "txt-5",
+      "page": null,
+      "bbox": null,
+      "paragraph": "txt-5",
+      "quote": "In conclusion, the SEI growth dominates below 45 °C, whereas lithium plating dominates above 45 °C. The energy density reached 250 Wh/kg."
+    }
+  ],
+  "uncertainty": [
+    {
+      "type": "semantic_review",
+      "note": "指代对象、否定语义范围、因果与让步关系、术语漏检项需人工复核"
+    }
+  ],
+  "not_reported": [],
+  "change_records": [
+    {
+      "step": "extract_source",
+      "from": "material",
+      "to": "source.json",
+      "reason": "确定性抽取段落/术语候选/数字单位引用清单"
+    },
+    {
+      "step": "translate",
+      "from": "source.json",
+      "to": "translated.json",
+      "reason": "模型逐段翻译，术语表锁定"
+    },
+    {
+      "step": "verify",
+      "from": "translated.json",
+      "to": "verification.json",
+      "reason": "确定性校验完整性/术语/数字/单位/引用/否定标记"
+    },
+    {
+      "step": "assemble",
+      "from": "verification.json",
+      "to": "result.json",
+      "reason": "组装契约输出与双语对照交付物"
+    }
+  ]
+}

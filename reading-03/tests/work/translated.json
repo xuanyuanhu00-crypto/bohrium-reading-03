@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "target_lang": "zh"
+  },
+  "segments": [
+    {
+      "id": "txt-1",
+      "target_text": "锂离子电池退化",
+      "translation_basis": "直译；术语表锁定",
+      "terms_used": [],
+      "status": "translated",
+      "note": ""
+    },
+    {
+      "id": "txt-2",
+      "target_text": "锂离子电池（LIBs）广泛应用于电动汽车。容量衰减主要由石墨负极上固态电解质界面膜（SEI）的生长引起。",
+      "translation_basis": "直译；术语表锁定",
+      "terms_used": [],
+      "status": "translated",
+      "note": ""
+    },
+    {
+      "id": "txt-3",
+      "target_text": "电池在 3.7 V、25 °C 下循环 500 次。500 次循环后容量保持率为 80.5%，是基线的 2 倍 [3]。",
+      "translation_basis": "直译；术语表锁定",
+      "terms_used": [],
+      "status": "translated",
+      "note": ""
+    },
+    {
+      "id": "txt-4",
+      "target_text": "然而，退化不仅由 SEI 生长引起，也由析锂引起。除非控制温度，否则无法避免析锂 [4-6]。",
+      "translation_basis": "直译；术语表锁定",
+      "terms_used": [],
+      "status": "translated",
+      "note": ""
+    },
+    {
+      "id": "txt-5",
+      "target_text": "总之，SEI 生长在 45 °C 以下占主导，而析锂在 45 °C 以上占主导。能量密度达到 250 Wh/kg。",
+      "translation_basis": "直译；术语表锁定",
+      "terms_used": [],
+      "status": "translated",
+      "note": ""
+    }
+  ]
+}
