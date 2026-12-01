@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "result.schema.json",
+  "title": "Literature translation result contract",
+  "type": "object",
+  "required": ["case_id", "status", "status_reason", "segments",
+               "sources", "uncertainty", "not_reported", "change_records"],
+  "properties": {
+    "case_id": {"type": "string", "description": "来自 /input/case.json"},
+    "status": {
+      "type": "string",
+      "enum": ["success", "partial", "failed"],
+      "description": "success=全部段落已译且确定性校验通过；partial=有缺失/不确定/校验未过；failed=无法运行"
+    },
+    "status_reason": {"type": "string", "description": "一句话说明 status 依据"},
+    "meta": {
+      "type": "object",
+      "properties": {
+        "assembler": {"type": "string"},
+        "version": {"type": "string"},
+        "target_language": {"type": "string"},
+        "generated_at": {"type": "string"}
+      }
+    },
+    "document": {
+      "type": ["object", "null"],
+      "properties": {
+        "title": {"type": ["string", "null"]},
+        "authors": {},
+        "doi": {},
+        "abstract": {},
+        "page_count": {"type": ["integer", "null"]}
+      }
+    },
+    "terminology": {
+      "type": "array",
+      "description": "锁定术语表（terminology.schema.json 的 terms 数组）",
+      "items": {"type": "object"}
+    },
+    "segments": {
+      "type": "array",
+      "description": "段落级双语对照（主结果）。每条含原文定位与译文",
+      "items": {
+        "type": "object",
+        "required": ["id", "source_text", "target_text", "status"],
+        "properties": {
+          "id": {"type": "string", "description": "与 source.json 一致的段号，如 seg-1"},
+          "page": {"type": ["integer", "null"]},
+          "bbox": {"type": ["array", "null"]},
+          "section_id": {"type": ["string", "null"]},
+          "kind": {"type": "string"},
+          "source_text": {"type": "string", "description": "原文逐字"},
+          "target_text": {"type": "string", "description": "译文；未译为空串"},
+          "terms_used": {"type": "array", "items": {"type": "string"}},
+          "translation_basis": {"type": "string", "description": "译法依据"},
+          "status": {
+            "type": "string",
+            "enum": ["translated", "partial", "uncertain", "untranslated"]
+          },
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "description": "verify_translation.py 的 summary（完整性/术语/数字/单位/引用/否定计数）"
+    },
+    "sources": {
+      "type": "array",
+      "description": "每条译文的证据定位（页码 + 段号 + 原文摘录）",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {"type": "string"},
+          "segment_id": {"type": "string"},
+          "page": {"type": ["integer", "null"]},
+          "bbox": {"type": ["array", "null"]},
+          "paragraph": {"type": "string"},
+          "quote": {"type": "string", "description": "原文逐字摘录，禁止改写"}
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "array",
+      "description": "不确定项及原因（含需人工复核的语义项）"
+    },
+    "not_reported": {
+      "type": "array",
+      "description": "读不出/原文缺失/未译的项，如实标注"
+    },
+    "change_records": {
+      "type": "array",
+      "description": "映射/合并/改名/修复的审计轨迹",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step": {"type": "string"},
+          "from": {"type": "string"},
+          "to": {"type": "string"},
+          "reason": {"type": "string"},
+          "field": {"type": "string"}
+        }
+      }
+    }
+  }
+}
