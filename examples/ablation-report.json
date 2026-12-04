@@ -1,0 +1,78 @@
+{
+  "scope": "Synthetic development ablation; not a base-Agent or official benchmark.",
+  "baseline": "Segment presence and numeric-token set only; units and correspondence disabled.",
+  "cases": [
+    {
+      "id": "correct_mapping",
+      "source": "The compressive strengths for test mortars at 28 d and 90 d are acquired as 87% and 91% of that for the control mortars, respectively.",
+      "target": "试验砂浆在 28 d 和 90 d 的抗压强度分别为对照砂浆的 87% 和 91%。",
+      "error": false,
+      "baseline_pass": true,
+      "current_pass": true,
+      "failed_checks": 0
+    },
+    {
+      "id": "swapped_ages",
+      "source": "The compressive strengths for test mortars at 28 d and 90 d are acquired as 87% and 91% of that for the control mortars, respectively.",
+      "target": "试验砂浆在 28 d 和 90 d 的抗压强度分别为对照砂浆的 91% 和 87%。",
+      "error": true,
+      "baseline_pass": true,
+      "current_pass": false,
+      "failed_checks": 1
+    },
+    {
+      "id": "swapped_table_cell",
+      "source": "| Mix | 7 d (MPa) | 28 d (MPa) |\n| CS3 | 26.7 | 42.6 |",
+      "target": "| Mix | 7 d (MPa) | 28 d (MPa) |\n| CS3 | 42.6 | 26.7 |",
+      "error": true,
+      "baseline_pass": true,
+      "current_pass": false,
+      "failed_checks": 1
+    },
+    {
+      "id": "swapped_units",
+      "source": "Measured at 5 mA and 10 mV.",
+      "target": "在 5 mV 和 10 mA 下测量。",
+      "error": true,
+      "baseline_pass": true,
+      "current_pass": false,
+      "failed_checks": 2
+    },
+    {
+      "id": "correct_table",
+      "source": "| Mix | 7 d (MPa) | 28 d (MPa) |\n| CS3 | 26.7 | 42.6 |",
+      "target": "| Mix | 7 d (MPa) | 28 d (MPa) |\n| CS3 | 26.7 | 42.6 |",
+      "error": false,
+      "baseline_pass": true,
+      "current_pass": true,
+      "failed_checks": 0
+    },
+    {
+      "id": "correct_units",
+      "source": "Measured at 5 mA and 10 mV.",
+      "target": "在 5 mA 和 10 mV 下测量。",
+      "error": false,
+      "baseline_pass": true,
+      "current_pass": true,
+      "failed_checks": 0
+    },
+    {
+      "id": "reordered_nonnumeric_conditions",
+      "source": "For A and B, the values were 10% and 20%, respectively.",
+      "target": "B 和 A 的数值分别为 20% 和 10%。",
+      "error": false,
+      "baseline_pass": true,
+      "current_pass": true,
+      "failed_checks": 0
+    }
+  ],
+  "metrics": {
+    "cases_total": 7,
+    "baseline_errors_detected": 0,
+    "current_errors_detected": 3,
+    "baseline_correct_accepted": 4,
+    "current_correct_accepted": 4
+  },
+  "innovation_evidence": "Ordered respectively mappings, table cells and unit-value pairs detect errors that numeric presence alone accepts.",
+  "limits": "Semantic faithfulness, pronouns and unrecoverable table layouts still require review."
+}

@@ -1,0 +1,3 @@
+Lithium-Ion Battery Degradation
+
+The capacity retention was 80.5% after 500 cycles at 3.7 V [3].

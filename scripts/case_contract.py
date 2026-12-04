@@ -46,14 +46,42 @@ def fields(case):
 
 
 def matches(value, spec):
-    rule = spec.get("type") if isinstance(spec, dict) else spec
-    names = rule if isinstance(rule, list) else [rule]
-    types = tuple(t for name in names if isinstance(name, str) for t in TYPES.get(name, ()))
-    if types and type(value) not in types:
-        return False
-    return not isinstance(spec, dict) or "enum" not in spec or any(
+    if spec is None:
+        return True
+    if not isinstance(spec, dict):
+        spec = {"type": spec}
+    rule = spec.get("type")
+    if rule is not None:
+        names = rule if isinstance(rule, list) else [rule]
+        unknown = [name for name in names if name not in TYPES]
+        if unknown:
+            raise ValueError("Unknown declared type: " + ", ".join(map(str, unknown)))
+        types = tuple(TYPES[name] for name in names)
+        types = tuple(item for group in types for item in group)
+        if type(value) not in types:
+            return False
+    if "enum" in spec and not any(
         type(value) is type(option) and value == option for option in spec["enum"]
-    )
+    ):
+        return False
+    if "required" in spec:
+        if not isinstance(value, dict) or any(name not in value for name in spec["required"]):
+            return False
+    if isinstance(value, dict):
+        for name, nested in spec.get("properties", {}).items():
+            if name in value and not matches(value[name], nested):
+                return False
+    if isinstance(value, list):
+        if "items" in spec and any(not matches(item, spec["items"]) for item in value):
+            return False
+        if len(value) < spec.get("minItems", 0) or len(value) > spec.get("maxItems", len(value)):
+            return False
+    if isinstance(value, str) and not (spec.get("minLength", 0) <= len(value) <= spec.get("maxLength", len(value))):
+        return False
+    if type(value) in (int, float):
+        if value < spec.get("minimum", value) or value > spec.get("maximum", value):
+            return False
+    return True
 
 
 def align_status(status, spec):

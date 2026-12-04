@@ -205,6 +205,11 @@ def _blocks_in_order(blocks: list[dict]) -> list[dict]:
     ordered: list[dict] = []
     for page in sorted({b["page"] for b in blocks}):
         ordered.extend(_page_reading_order([b for b in blocks if b["page"] == page]))
+    # Mark first/last block of each page for cross-page continuation detection.
+    pages = [b["page"] for b in ordered]
+    for i, b in enumerate(ordered):
+        b["_is_first_of_page"] = i == 0 or pages[i - 1] != b["page"]
+        b["_is_last_of_page"] = i == len(ordered) - 1 or pages[i + 1] != b["page"]
     return ordered
 
 
@@ -215,23 +220,68 @@ def _blocks_in_order(blocks: list[dict]) -> list[dict]:
 _SENTENCE_END = re.compile(r"[.!?;:)]\s*$")
 
 
+def _is_headingish(block: dict) -> bool:
+    """Heading hint: font-size flag or numbered/known-title pattern. A real
+    heading must never absorb a continuation fragment."""
+    if block.get("is_heading"):
+        return True
+    text = block["text"].strip()
+    if _HEADING_RE.match(text):
+        return True
+    return text.lower().rstrip(".") in _KNOWN_TITLES
+
+
 def _merge_continuations(ordered: list[dict]) -> list[dict]:
-    """Merge likely same-page continuations and preserve separate page anchors."""
+    """Merge continuation fragments (same-page or cross-page) with page-span
+    provenance.
+
+    A block is merged into the previous fragment only when ALL hold:
+      * the previous fragment is not a heading (headings never absorb text);
+      * the previous fragment does not end with sentence-final punctuation;
+      * the current block starts lowercase and is not itself a heading;
+      * either both are on the same page, or the current block is the first
+        block of its page and the previous fragment ended at the last block of
+        the immediately preceding page (cross-page continuation).
+
+    Cross-page merges keep ``page`` as the first page and add ``pages`` with the
+    ordered physical pages; ``bbox`` covers the first fragment and the note
+    records the span. Blocks that cannot be merged keep separate page anchors.
+    """
     out: list[dict] = []
     for b in ordered:
-        if out and out[-1]["page"] == b["page"] \
-                and not _SENTENCE_END.search(out[-1]["text"].rstrip()) \
-                and b["text"][:1].islower() and not b.get("is_heading"):
+        if out:
             prev = out[-1]
-            prev["text"] = prev["text"].rstrip() + " " + b["text"].lstrip()
-            prev["bbox"] = [min(prev["bbox"][0], b["bbox"][0]),
-                            min(prev["bbox"][1], b["bbox"][1]),
-                            max(prev["bbox"][2], b["bbox"][2]),
-                            max(prev["bbox"][3], b["bbox"][3])]
-            prev["status"] = "reconstructed"
-            prev["note"] = "merged continuation on the same page"
-            continue
+            same_page = prev["page"] == b["page"]
+            last_page = prev.get("pages", [prev["page"]])[-1]
+            cross_page = (b["page"] == last_page + 1
+                          and prev.get("_is_last_of_page", False)
+                          and b.get("_is_first_of_page", False))
+            if (same_page or cross_page) \
+                    and not _is_headingish(prev) \
+                    and not _SENTENCE_END.search(prev["text"].rstrip()) \
+                    and b["text"][:1].islower() and not _is_headingish(b):
+                prev["text"] = prev["text"].rstrip() + " " + b["text"].lstrip()
+                prev["status"] = "reconstructed"
+                if cross_page:
+                    prev.setdefault("pages", [prev["page"]]).append(b["page"])
+                    prev["note"] = ("merged cross-page continuation, pages %s"
+                                    % prev["pages"])
+                else:
+                    prev["bbox"] = [min(prev["bbox"][0], b["bbox"][0]),
+                                    min(prev["bbox"][1], b["bbox"][1]),
+                                    max(prev["bbox"][2], b["bbox"][2]),
+                                    max(prev["bbox"][3], b["bbox"][3])]
+                    prev["note"] = "merged continuation on the same page"
+                # merged fragment now ends at this block's position
+                prev["_is_last_of_page"] = b.get("_is_last_of_page", False)
+                continue
         out.append(dict(b, status="exact", note=""))
+    # Remove helper flags; normalize pages to ordered physical page list.
+    for frag in out:
+        frag.pop("_is_first_of_page", None)
+        frag.pop("_is_last_of_page", None)
+        if not frag.get("pages"):
+            frag["pages"] = [frag["page"]]
     return out
 
 
@@ -507,7 +557,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             b["is_heading"] = bool(
                 fs and med and fs >= med * 1.15 and len(b["text"].strip()) <= 120)
         segments = [
-            {"id": f"seg-{i}", "page": block["page"], "bbox": block["bbox"],
+            {"id": f"seg-{i}", "page": block["page"], "pages": block["pages"],
+             "bbox": block["bbox"],
              "section_id": None, "kind": "body", "para_index": i,
              "source_text": block["text"], "char_count": len(block["text"]),
              "status": block["status"], "note": block["note"]}

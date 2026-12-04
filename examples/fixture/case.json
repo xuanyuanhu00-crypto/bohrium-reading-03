@@ -1,0 +1,7 @@
+{
+  "case_id": "demo-001",
+  "output_contract": {
+    "segments": "array",
+    "terminology": "array"
+  }
+}

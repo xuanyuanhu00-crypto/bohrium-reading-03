@@ -5,8 +5,8 @@ description: >
   paragraph-aligned bilingual output with locked terminology and traceable
   provenance. Use when a task requires translating a paper, an abstract, or a
   specified section while preserving terminology consistency, paragraph
-  completeness, numbers/units/formulas/citations, and requiring every
-  translated segment to point back to the source. Do not use for summarization,
+  completeness, numbers/units/formulas/citations, condition-value mappings,
+  and requiring every translated segment to point back to the source. Do not use for summarization,
   paraphrasing, question answering, or scientific interpretation; this skill
   translates the source text itself, not a rewrite.
 ---
@@ -36,14 +36,17 @@ description: >
 
 ## 工作流（按顺序执行，确定性步骤先做）
 
-> **路径约定**：下文 `scripts/...` 指本 Skill 安装目录下的脚本（评测环境通常为 `/skills/weekly-skill/scripts/...`）。请用该**绝对路径**调用（如 `python /skills/weekly-skill/scripts/extract_source.py ...`），不要依赖当前工作目录。三个脚本互不依赖、无需彼此 import。
+> **路径约定**：下文 `scripts/...` 指本 Skill 安装目录下的脚本（评测环境通常为 `/skills/weekly-skill/scripts/...`）。请用该**绝对路径**调用（如 `python /skills/weekly-skill/scripts/extract_source.py ...`），不要依赖当前工作目录。各脚本保留独立 CLI；装配器会导入同包校验器，对当前输入现场复验。
 
 1. **读题**：读 `/input/case.json` 与 `task.md`，取得 `case_id`、材料路径、目标语言（默认英→中）、以及 `task.md` 声明的 `output_contract` 字段名。
 2. **抽取**（0 次模型请求）：
    ```bash
    python scripts/extract_source.py --input <material> --out /app/work/source.json
    ```
-   得到：有序段落（`segments[]`，含 `page`/`bbox`/`kind`）、章节树、术语候选、数字/单位、引用标记、公式标记、图/表题注清单。
+   得到：有序段落（`segments[]`，含 `page`/`pages`/`bbox`/`kind`）、章节树、术语候选、数字/单位、引用标记、公式标记、图/表题注清单。
+   上页末尾无句读、下页首块小写开头的跨页段落会合并为一个段并记
+   `pages: [上页, 下页]`（`status=reconstructed`，note 含 `cross-page`），
+   引用其页码出处时用全部物理页；标题绝不吸收续段。不能确认的仍按页分开锚点。
 3. **建术语表**：审阅 `terminology_candidates`，为每个（或高价值）术语给出**唯一锁定译名**，写入 `/app/work/terminology.json`：
    ```json
    {"terms": [{"source": "Lithium-ion battery", "target": "锂离子电池",
@@ -56,6 +59,7 @@ description: >
    - **保留**段落边界与编号，不合并、不拆散、不遗漏、不重复；
    - **原样保留**数字、单位（拉丁字母）、公式（`$...$`/LaTeX）、引用标记（`[n]`/`(Author, Year)`）、图/表编号；
    - 准确处理：指代对象（代词必要时还原为具体名词）、否定与限定（not/only/unless/except/without → 不/仅/除非/除…外/没有，保持作用范围）、因果与让步（because/thus/however/although/whereas → 因为/因此/然而/尽管/而，保持方向）。
+   - **逐项绑定对应关系**：`A and B ... x and y, respectively` 译为「A 和 B 分别为 x 和 y」时，必须按原顺序绑定 A→x、B→y；样品组、龄期/温度等条件、数值和对照对象不得因数字齐全而判为正确。表格保留行列结构，数值不得移到同一样品或条件的其他单元格。
    写入 `/app/work/translated.json`：
    ```json
    {"meta": {"target_lang": "zh"}, "segments": [
@@ -69,17 +73,17 @@ description: >
      --source /app/work/source.json --translated /app/work/translated.json \
      --terms /app/work/terminology.json --out /app/work/verification.json
    ```
-   产出：完整性、术语一致性、数字/单位/引用/公式保留、否定标记的确定性检查结果 + 人工复核清单。
-6. **修复**：对未通过的检查项，改 `translated.json`（术语不一致→改回锁定译名；数字/单位/引用缺失→补回；段落缺失→补译），重跑步骤 5 直到关键项通过。
+   产出：完整性、术语一致性、数字/单位/引用/公式保留、否定标记、比较符方向（`>`/`<`/`≥`/`≤`/`≈` 可用同向符号或同向中文词，反向词或比较关系丢失均判失败），以及 `respectively` 有序数值配对和可解析管道表格的行列、完整数值—单位对应检查 + 人工复核清单。译文即使不写「分别」也会尝试按数量顺序核对。`correspondence_failed > 0` 进入 `failed_checks_total`；未定位对应译句或无法恢复配对的项目计入 `correspondence_unresolved`，保留具体复核项并使最终结果为 `partial`，不视为自动通过。
+6. **修复**：对未通过的检查项，改 `translated.json`（术语不一致→改回锁定译名；数字/单位/引用缺失→补回；比较符方向翻转或丢失→恢复原文方向；`respectively` 错配→按原顺序恢复条件与数值配对；表格错配→按行列放回数值；段落缺失→补译），重跑步骤 5 直到关键项通过。不得通过删除校验输入或把失败项移到人工复核来消除错误。
 7. **组装**：
    ```bash
    python scripts/assemble_result.py \
-     --case-id <case_id> --source /app/work/source.json \
+     --case /input/case.json --source /app/work/source.json \
      --translated /app/work/translated.json --terms /app/work/terminology.json \
      --verification /app/work/verification.json \
      --out /app/output/result.json --bilingual-out /app/output/bilingual.md
    ```
-8. **收口**：装配时优先传 `--case /input/case.json`。案例字段名与默认字段不同或需要额外回答时，把对应业务值写到 JSON 对象，再以 `--fields` 重跑。运行 `python scripts/case_contract.py /input/case.json /app/output/result.json`。复查数值与单位的配对、空白与重复段、术语及缩写。已在术语表登记的缩写可在仅出现该缩写的源段落中原样保留。
+8. **收口**：装配时优先传 `--case /input/case.json`。装配器始终对当前 source/translated/terms 现场重跑校验，状态和 `result.verification` 只采用真实报告；外部 `verification.json` 的 `summary`、逐项 `pass` 或额外通过标记均不被信任。外部报告须含 `translation-verifier` 标识及三个正确 SHA-256，且除生成时间外与现场报告一致；缺哈希、哈希变化或报告不一致均至少为 `partial`，并在 `uncertainty`/`change_records` 留痕。空原文或未决对应同样不能为 `success`。`--out`、`--bilingual-out` 与所有输入必须是不同路径。案例字段名与默认字段不同或需要额外回答时，把对应业务值写到 JSON 对象，再以 `--fields` 重跑；不得用其覆盖 segments、terminology、sources、verification 等派生证据字段。两个输出先写临时文件再备份替换，普通第二输出失败会回滚；若进程在两次替换之间崩溃，重跑装配以恢复一致。运行 `python scripts/case_contract.py /input/case.json /app/output/result.json`。复查数值与单位的配对、空白与重复段、术语及缩写。已在术语表登记的缩写可在仅出现该缩写的源段落中原样保留。
 
 ## 异常处理
 

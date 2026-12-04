@@ -1,0 +1,21 @@
+{
+  "meta": {"target_lang": "zh"},
+  "segments": [
+    {
+      "id": "txt-1",
+      "target_text": "锂离子电池退化",
+      "translation_basis": "直译；使用锁定术语",
+      "terms_used": ["锂离子电池"],
+      "status": "translated",
+      "note": "合成示例"
+    },
+    {
+      "id": "txt-2",
+      "target_text": "在 3.7 V 下循环 500 次后，容量保持率为 80.5% [3]。",
+      "translation_basis": "保留数值、单位与引用标记；使用锁定术语",
+      "terms_used": ["容量保持率"],
+      "status": "translated",
+      "note": "合成示例"
+    }
+  ]
+}

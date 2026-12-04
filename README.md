@@ -17,14 +17,15 @@ GITHUB_URL.txt                  # 作品 GitHub 公开链接（第一行）
 scripts/
   extract_source.py             # PDF/文本 → source.json（段落+术语候选+数字/单位/引用/公式/题注清单）
   verify_translation.py         # source+translated+terms → verification.json（确定性校验+人工复核清单）
-  assemble_result.py            # 合并 → result.json（契约）+ bilingual.md（双语对照）
+  assemble_result.py            # 现场复验并合并 → result.json（契约）+ bilingual.md（安全双输出）
 resources/
   result.schema.json            # result.json 契约（draft-07）
   terminology.schema.json       # 锁定术语表格式（draft-07）
   translation_brief.md          # 翻译体例约定（术语/数字单位/否定限定/因果让步/公式引用/段落）
 examples/
   minimal_example.md            # 最小调用示例（含标注为"示例"的输出）
-tests/                          # 自测（不随提交；仅开发用）
+tests/
+  test_semantic_correspondence.py  # respectively 有序映射与管道表格对应回归测试
 ```
 
 ## 依赖与安装
@@ -50,12 +51,16 @@ python scripts/verify_translation.py \
 
 # 5. 模型按未通过项修复 translated.json，重跑 4 至关键项通过
 
-# 6. 组装契约 + 双语对照
+# 6. 组装契约 + 双语对照（装配器会对当前三份输入现场复验）
+#    --verification 保持 CLI 兼容，但外部 summary/pass 不参与成功判定；不一致时至少 partial
 python scripts/assemble_result.py \
-  --case-id <case_id> --source /app/work/source.json \
+  --case /input/case.json --source /app/work/source.json \
   --translated /app/work/translated.json --terms /app/work/terminology.json \
   --verification /app/work/verification.json \
   --out /app/output/result.json --bilingual-out /app/output/bilingual.md
+
+# 7. 动态业务字段可用 --fields /app/work/case-fields.json 补齐后重跑，再核查契约
+python scripts/case_contract.py /input/case.json /app/output/result.json
 ```
 
 ## 输入要求
@@ -80,7 +85,7 @@ python scripts/assemble_result.py \
 
 ## 限制（诚实声明）
 
-校验器按段落逐次核对数值、单位、引用和常见数值与单位配对，并报告空白、重复及多余译段。对应输入改动后重跑 `verify_translation.py`，再用 `assemble_result.py --case <case.json>` 和 `case_contract.py` 核对当前交付物。涉及数值与具体样品、表格行或比较对象的语义绑定时，回查段落和原表。
+校验器按段落逐次核对数值、单位、引用和常见数值与单位配对，并报告空白、重复及多余译段。装配器始终针对当前 source/translated/terms 调用同一校验函数现场重跑，`result.verification` 与状态来自真实报告；`--verification` 仅用于外部报告一致性审计。外部报告缺少有效哈希、绑定旧输入，或任一实质内容与现场报告不同，均至少判为 `partial` 并记录；即使伪造报告带有正确 SHA-256，也不能用虚假 `summary`/`pass` 获得 `success`。输入改动后应重跑 `verify_translation.py` 刷新外部报告，再用 `assemble_result.py --case <case.json>` 和 `case_contract.py` 核对当前交付物。涉及数值与具体样品、表格行或比较对象的语义绑定时，回查段落和原表。
 
 开发期对照中，原版校验器漏过了互换数值单位、`25` 改成 `125`、重复段和空译段。新版在同一组输入中定位了四类问题。另用公开铜渣水泥论文的结果节节选完成双语核验。整篇长文的译文质量仍需按实际案例复查。
 
@@ -92,4 +97,16 @@ python scripts/assemble_result.py \
 
 - 版本：脚本内 `VERSION`；改动需同步更新 README 与示例。
 - 复用：`result.schema.json` / `terminology.schema.json` / `translation_brief.md` 可直接迁移到其它学科文献翻译。
-- 自测：`python tests/run_tests.py`（合成样例，含正/反两例）。
+- 自测：`PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests`（合成样例，含正/反两例）。
+
+## 可靠性、维护与复用
+
+- **独立验收**：[最小示例](examples/minimal_example.md) 附带原文、锁定术语、示例译文和动态 case，可离线跑通抽取、校验、双语装配及契约检查。`python examples/self_check.py` 进一步一键执行 13 项自检步骤；其中 12 项 unittest 覆盖 BOM/过期报告、正确哈希伪造报告及第二输出发布失败回滚，生成 [自检报告](examples/self-check-report.json)。
+- **重复运行**：校验以 source/translated/terms 的 SHA-256 绑定当前输入，装配时无视外部摘要并现场复验。外部报告与现场报告比较时仅忽略 `meta.generated_at`；缺少 verifier、任一哈希或实质报告内容不一致都记入 `uncertainty`，且不能为 `success`。中间 JSON 同时接受无 BOM 与 UTF-8 BOM，兼容常见 Windows 编辑器输出。空原文、真实摘要字段缺失或未决对应关系均不得判为 `success`。
+- **异常恢复**：空译、重复段、术语或对应关系失败时先保存 `partial`，按 verification 修复；缺 PDF 引擎或扫描件按 SKILL.md 的文本/OCR 降级路径处理。`result.json` 与 `bilingual.md` 先分别写入目标目录临时文件并刷新，再备份旧输出、逐个原子替换；第二次写入或替换失败会清理暂存并回滚已替换输出，不留下新的 `success result`。进程在两次替换之间被强杀仍可能留下混合版本，需重跑装配恢复一致。
+- **维护约束**：校验规则、Schema、翻译体例和示例须同步修改；示例译文只能标为合成接口数据，真实任务不得套用。脚本版本见各自 `VERSION`，当前语义校验器为 1.2.0、装配器为 1.1.0。
+- **复用边界**：术语候选和否定检查是启发式，机检通过不证明全部语义忠实；长文质量仍需按章节和图表抽查。
+
+## 创新证据（开发期消融）
+
+运行 `python examples/ablation.py` 可复现 [消融报告](examples/ablation-report.json)。基线只检查段号和数字集合，在龄期互换、表格单元格互换、数值—单位互换三类错误上均为零检出；当前对应关系校验检出 3/3，且正确 respectively、表格、单位及非数值条件重排共 4/4 通过。该结果证明新增有序对应和单位配对相对简化结构校验的价值，不是基础 Agent 对照，也不覆盖指代和全部语义。

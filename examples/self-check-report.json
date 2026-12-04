@@ -1,0 +1,69 @@
+{
+  "scope": "Offline synthetic development self-check; no model or network calls.",
+  "source_sha256": "ae2132bdbcba748f90e63049d3345ed8597426748778962171d705ef825c0294",
+  "passed": true,
+  "checks": [
+    {
+      "name": "text_example_dependencies",
+      "passed": true,
+      "pdf_engine_available_for_optional_pdf_path": true
+    },
+    {
+      "name": "unit_tests",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "unit_test_count",
+      "passed": true,
+      "minimum": 12,
+      "observed": 15
+    },
+    {
+      "name": "innovation_ablation",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "ablation_metrics",
+      "passed": true
+    },
+    {
+      "name": "extract_source",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "verify_translation",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "assemble_result",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "dynamic_contract",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "end_to_end_content",
+      "passed": true
+    },
+    {
+      "name": "stale_report_bom_input",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "stale_report_partial",
+      "passed": true
+    },
+    {
+      "name": "package_limits",
+      "passed": true
+    }
+  ]
+}

@@ -63,7 +63,7 @@
     },
     "verification": {
       "type": "object",
-      "description": "verify_translation.py 的 summary（完整性/术语/数字/单位/引用/否定计数）"
+      "description": "装配器对当前 source/translated/terms 现场复验所得 summary；不采用外部报告摘要"
     },
     "sources": {
       "type": "array",

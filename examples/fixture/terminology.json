@@ -1,0 +1,20 @@
+{
+  "terms": [
+    {
+      "source": "capacity retention",
+      "target": "容量保持率",
+      "locked": true,
+      "pos": "noun",
+      "note": "全篇统一",
+      "variants": []
+    },
+    {
+      "source": "Lithium-Ion Battery",
+      "target": "锂离子电池",
+      "locked": true,
+      "pos": "noun",
+      "note": "标题与正文统一",
+      "variants": ["Lithium-Ion Battery Degradation"]
+    }
+  ]
+}
