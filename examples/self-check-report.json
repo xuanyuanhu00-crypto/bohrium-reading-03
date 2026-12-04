@@ -1,12 +1,12 @@
 {
   "scope": "Offline synthetic development self-check; no model or network calls.",
-  "source_sha256": "0eb0b4b56029c949e1ddbd02b7f515cef0dbd8900aace5b0fa91b41c64c77d6a",
+  "source_sha256": "0aeae3d5433e073972409f524c22706a237d23663f6846f7b66befc9f75c7651",
   "passed": true,
   "checks": [
     {
       "name": "text_example_dependencies",
       "passed": true,
-      "pdf_engine_available_for_optional_pdf_path": true
+      "pdf_engine_available_for_optional_pdf_path": false
     },
     {
       "name": "unit_tests",
@@ -16,8 +16,8 @@
     {
       "name": "unit_test_count",
       "passed": true,
-      "minimum": 12,
-      "observed": 15
+      "expected": 12,
+      "observed": 12
     },
     {
       "name": "innovation_ablation",

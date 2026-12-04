@@ -135,6 +135,16 @@ def check_completeness(source: dict, by_id: dict, translated: dict) -> dict:
     }
 
 
+def source_term_pattern(names):
+    return re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(map(re.escape, names))
+                      + r")(?![A-Za-z0-9])", re.IGNORECASE)
+
+
+def source_term_names(term):
+    return [term["source"], *(value for value in term.get("variants", [])
+                              if isinstance(value, str) and value.strip())]
+
+
 def check_terminology(source: dict, by_id: dict, terms: dict) -> dict:
     locked = [t for t in terms.get("terms", []) if t.get("locked")]
     results: list[dict] = []
@@ -143,10 +153,9 @@ def check_terminology(source: dict, by_id: dict, terms: dict) -> dict:
     for t in locked:
         src = t["source"]
         tgt = t["target"]
-        names = [src, *(v for v in t.get("variants", []) if isinstance(v, str) and v.strip())]
-        src_pattern = re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(map(re.escape, names))
-                                 + r")(?![A-Za-z0-9])", re.IGNORECASE)
-        full_pattern = re.compile(r"(?<![A-Za-z0-9])" + re.escape(src) + r"(?![A-Za-z0-9])", re.IGNORECASE)
+        names = source_term_names(t)
+        src_pattern = source_term_pattern(names)
+        full_pattern = source_term_pattern([src])
         applicable = [s for s in source["segments"] if src_pattern.search(s["source_text"])]
         short_forms = [v for v in names[1:] if re.fullmatch(r"[A-Z][A-Z0-9-]{1,11}", v)]
         for segment in applicable:
@@ -539,6 +548,16 @@ def check_tables(source: dict, by_id: dict) -> list[dict]:
     return checks
 
 
+def segment_digest(segment):
+    return sha256(segment["source_text"].encode("utf-8")).hexdigest()
+
+
+def stale_source_segments(source, by_id):
+    return {segment["id"] for segment in source["segments"]
+            if (target := by_id.get(segment["id"])) and "source_sha256" in target
+            and target["source_sha256"] != segment_digest(segment)}
+
+
 def verify_translation(source: dict, translated: dict, terms: dict, *,
                        input_paths: Optional[dict[str, str]] = None) -> dict:
     """Return a fresh deterministic report for the supplied in-memory inputs.
@@ -561,9 +580,12 @@ def verify_translation(source: dict, translated: dict, terms: dict, *,
     comparators = check_comparators(source, by_id)
     correspondence = check_respectively(source, by_id) + check_tables(source, by_id)
 
+    stale = sorted(stale_source_segments(source, by_id))
+    source_binding = [{"type": "source_binding", "segment_id": key, "pass": False,
+                       "reason": "source segment changed after translation"} for key in stale]
     all_checks = (terminology["checks"] + numbers["checks"] + units["checks"] +
                   quantities["checks"] + citations["checks"] + formulas["checks"] +
-                  negation["checks"] + comparators["checks"] + correspondence)
+                  negation["checks"] + comparators["checks"] + correspondence + source_binding)
     failed = [c for c in all_checks if not c.get("pass", True)]
 
     summary = {
@@ -594,6 +616,7 @@ def verify_translation(source: dict, translated: dict, terms: dict, *,
         "correspondence_unresolved": sum(not c.get("checked", True) for c in correspondence),
         "correspondence_failed": sum(not c.get("pass", True) for c in correspondence),
         "source_empty": not bool(source.get("segments")),
+        "stale_source_segments": len(stale),
         "failed_checks_total": (len(failed) + len(completeness["segments_duplicate"]) +
                                 len(completeness["segments_orphan"]) + int(not bool(source.get("segments")))),
     }
@@ -626,6 +649,7 @@ def verify_translation(source: dict, translated: dict, terms: dict, *,
                      "checks": formulas["checks"]},
         "negation": negation,
         "comparators": comparators,
+        "source_binding": source_binding,
         "correspondence": {
             "checked": summary["correspondence_checked"],
             "failed": summary["correspondence_failed"],
@@ -633,7 +657,7 @@ def verify_translation(source: dict, translated: dict, terms: dict, *,
             "note": "覆盖 respectively/分别 的有序数值配对及可解析管道表格的行列位置；其他语义角色仍需人工复核",
         },
         "human_review": [c for c in failed if c["type"] in
-                         ("negation", "terminology", "correspondence")] +
+                         ("negation", "terminology", "correspondence", "source_binding")] +
                         [c for c in correspondence if not c.get("checked", True)] +
                         [{"type": "semantic_review", "note":
                           "指代对象、否定语义范围、因果与让步关系、术语漏检项及未覆盖的自由语序/表格对应需人工复核"}],

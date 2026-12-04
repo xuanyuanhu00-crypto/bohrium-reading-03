@@ -315,7 +315,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         "verification": verification.get("summary", {}),
         "sources": sources,
         "uncertainty": [c for c in verification.get("human_review", [])
-                        if c.get("type") in ("uncertain_translation", "semantic_review", "correspondence")],
+                        if c.get("type") in ("uncertain_translation", "semantic_review", "correspondence", "source_binding")],
         "not_reported": [s for s in segments if not s["target_text"]],
         "change_records": [
             {"step": "extract_source", "from": "material", "to": "source.json",

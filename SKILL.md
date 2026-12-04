@@ -53,7 +53,11 @@ description: >
                "locked": true, "pos": "noun", "note": "全篇统一", "variants": ["Li-ion battery"]}]}
    ```
    锁定的译名在标题、摘要、正文、图注、结论中**必须一致**。同一概念的不同写法（全称/缩写）归并到同一条目，用 `variants` 记录。
-4. **分段翻译**：按 `source.json` 的 `segments[]` 顺序逐段翻译（长文可每请求翻译多段以省预算）。每段必须：
+4. **分段翻译**：长文先运行 `python scripts/plan_translation.py --source /app/work/source.json --terms /app/work/terminology.json --out-dir /app/work/batches`。
+   从 `index.json` 读取本轮的批次。批次含相关锁定术语，批次开头还可能含已完成的相邻双语段末，供衔接参考。
+   完成后按原 ID 更新 `translated.json`，先保存第一批可核结果。续跑传 `--translated` 和当前 `--terms`，
+   译名与当前锁定术语不合的段落重新排入批次，由 `terminology_to_recheck` 指出需查的词。批次的 `source_sha256` 原样随该段写入译文账本。若同 ID 的原文后来变更，计划会重开该段，终检会报告 `source_binding`。
+   中断后给计划命令加 `--translated /app/work/translated.json`，继续处理缺失或未确认段。超长单段允许分句起草，合回该段原 ID。每段必须：
    - 携带本节标题 + 上一段结尾作为上下文（解决跨段指代）；
    - 强制使用 `terminology.json` 的锁定译名；
    - **保留**段落边界与编号，不合并、不拆散、不遗漏、不重复；
