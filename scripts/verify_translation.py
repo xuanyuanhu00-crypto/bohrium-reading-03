@@ -182,10 +182,11 @@ def check_terminology(source: dict, by_id: dict, terms: dict) -> dict:
     }
 
 
-def _token_preservation(source: dict, by_id: dict, regex, name: str, normalize=None) -> dict:
+def _token_preservation(source: dict, by_id: dict, regex, name: str, normalize=None, *, check_added=False) -> dict:
     """Generic token-preservation check: tokens matched in source must appear
     (normalized) in the corresponding target segment."""
     checks: list[dict] = []
+    added = 0
     missing = 0
     present = 0
     canonical = normalize or (lambda match: match.group(0))
@@ -207,8 +208,16 @@ def _token_preservation(source: dict, by_id: dict, regex, name: str, normalize=N
                 present += 1
             else:
                 missing += 1
-    return {f"{name}_preserved": present, f"{name}_missing": missing,
-            "checks": checks}
+        if check_added:
+            for token, count in (+inventory).items():
+                added += count
+                checks.append({"type": f"{name}_added", "token": token, "count": count,
+                               "segment_id": s["id"], "pass": False,
+                               "note": "译文新增了原段没有的数值，请核对或移至译注"})
+    result = {f"{name}_preserved": present, f"{name}_missing": missing, "checks": checks}
+    if check_added:
+        result[f"{name}_added"] = added
+    return result
 
 
 def check_negation(source: dict, by_id: dict) -> dict:
@@ -541,7 +550,8 @@ def verify_translation(source: dict, translated: dict, terms: dict, *,
     by_id = _target_by_id(translated)
     completeness = check_completeness(source, by_id, translated)
     terminology = check_terminology(source, by_id, terms)
-    numbers = _token_preservation(source, by_id, _NUM_RE, "number", lambda m: _norm_num(m.group(0)))
+    numbers = _token_preservation(source, by_id, _NUM_RE, "number",
+                                  lambda m: _norm_num(m.group(0)), check_added=True)
     units = _token_preservation(source, by_id, _UNIT_RE, "unit", lambda m: _norm_unit(m.group(0)))
     quantities = _token_preservation(source, by_id, _QUANTITY_RE, "quantity",
                                      lambda m: (_norm_num(m["value"]), _norm_unit(m["unit"])))
@@ -567,6 +577,7 @@ def verify_translation(source: dict, translated: dict, terms: dict, *,
         "terminology_inconsistent": terminology["terminology_inconsistent"],
         "numbers_preserved": numbers["number_preserved"],
         "numbers_missing": numbers["number_missing"],
+        "numbers_added": numbers["number_added"],
         "units_preserved": units["unit_preserved"],
         "units_missing": units["unit_missing"],
         "quantities_preserved": quantities["quantity_preserved"],
@@ -602,6 +613,7 @@ def verify_translation(source: dict, translated: dict, terms: dict, *,
                         "checks": terminology["checks"]},
         "numbers": {"preserved": numbers["number_preserved"],
                     "missing": numbers["number_missing"],
+                    "added": numbers["number_added"],
                     "checks": numbers["checks"]},
         "units": {"preserved": units["unit_preserved"],
                   "missing": units["unit_missing"], "checks": units["checks"]},
